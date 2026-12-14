@@ -1,7 +1,9 @@
-
 name: Automation Exercise UI Tests
 
 on:
+  schedule:
+    - cron: '0 1 * * *'
+
   push:
     branches:
       - main
@@ -19,7 +21,6 @@ jobs:
   ui-automation:
     name: Run Selenium UI Automation
     runs-on: ubuntu-latest
-
     timeout-minutes: 20
 
     steps:
@@ -32,9 +33,6 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-
-      - name: Display Java version
-        run: java -version
 
       - name: Run Maven tests
         run: mvn --batch-mode clean test -Dheadless=true
@@ -49,7 +47,6 @@ jobs:
             target/screenshots/
           if-no-files-found: warn
           retention-days: 14
-        
 
       - name: Send test result email
         if: always()
@@ -58,15 +55,11 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
-
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_APP_PASSWORD }}
-
           from: ${{ secrets.MAIL_USERNAME }}
           to: ${{ secrets.MAIL_TO }}
-
           subject: "Automation Exercise - ${{ job.status }}"
-
           body: |
             Hello,
 
@@ -75,7 +68,11 @@ jobs:
             Repository: ${{ github.repository }}
             Branch: ${{ github.ref_name }}
             Commit: ${{ github.sha }}
+            Trigger: ${{ github.event_name }}
             Workflow status: ${{ job.status }}
+
+            Workflow URL:
+            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
             Please check the attached test reports.
 
