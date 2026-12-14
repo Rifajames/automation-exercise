@@ -37,6 +37,13 @@ jobs:
       - name: Run Maven tests
         run: mvn --batch-mode clean test -Dheadless=true
 
+      - name: Generate test execution summary
+        if: always()
+        env:
+          WORKFLOW_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WORKFLOW_STATUS: ${{ job.status }}
+        run: python3 .github/scripts/generate_test_summary.py
+
       - name: Upload test reports and screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,27 +62,22 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
+
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_APP_PASSWORD }}
+
           from: ${{ secrets.MAIL_USERNAME }}
           to: ${{ secrets.MAIL_TO }}
-          subject: "Automation Exercise - ${{ job.status }}"
-          body: |
-            Hello,
 
-            Automation Exercise UI Test has completed.
+          subject: "[${{ job.status }}] Automation Exercise - Test Execution Report"
 
-            Repository: ${{ github.repository }}
-            Branch: ${{ github.ref_name }}
-            Commit: ${{ github.sha }}
-            Trigger: ${{ github.event_name }}
-            Workflow status: ${{ job.status }}
+          body: file://target/cucumber-reports/summary.txt
 
-            Workflow URL:
-            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-            Please check the attached test reports.
+          html_body: file://target/cucumber-reports/email-summary.html
 
           attachments: |
             target/cucumber-reports/cucumber.html,
-            target/cucumber-reports/cucumber.json
+            target/cucumber-reports/cucumber.json,
+            target/cucumber-reports/summary.txt
+
+

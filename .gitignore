@@ -1,11 +1,13 @@
+# Maven
 target/
-.idea/
-*.iml
-.DS_Store
-.classpath
-.project
-.settings/
 
-# Test artifacts
-screenshots/
-logs/
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+
+# Logs
+*.log
